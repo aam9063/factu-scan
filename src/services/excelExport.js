@@ -99,6 +99,9 @@ export async function generateExcel(albaranes, hospital, year, month) {
     const data = grouped[sheetName]
     if (!data || data.length === 0) continue
 
+    // Sort by fecha ascending (beginning to end of month)
+    data.sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+
     const columns = SHEET_COLUMNS[sheetName]
     if (!columns) continue
 
