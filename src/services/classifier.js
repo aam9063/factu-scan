@@ -97,10 +97,10 @@ const RULES = [
     codigo: '3.3',
   },
 
-  // 6. C.S.PUBLICA — remitente contains "C.S.P" or "C. S. P" AND mercancia contains "Vacunas"
+  // 6. C.S.PUBLICA — remitente contains "C.S.P" / "salud pública" AND mercancia contains "Vacunas"
   {
     test: (a) =>
-      containsAny(a.remitente, ['c.s.p', 'c. s. p']) &&
+      containsAny(a.remitente, ['c.s.p', 'c. s. p', 'salud pública', 'salud publica']) &&
       containsAny(a.mercancia, ['vacunas']),
     hoja: 'C.S.PUBLICA',
     codigo: '3.3',
