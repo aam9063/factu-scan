@@ -21,6 +21,8 @@ export default function AlbaranList() {
   const [editingAlbaran, setEditingAlbaran] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [error, setError] = useState(null)
+  const listRef = useRef(null)
+  const [showScrollTop, setShowScrollTop] = useState(false)
 
   const fetchData = useCallback(async () => {
     setLoading(true)
@@ -29,7 +31,6 @@ export default function AlbaranList() {
     const queryFilters = { hospital: filters.hospital || undefined }
     if (filters.hoja) queryFilters.hoja = filters.hoja
 
-    // Parse month/year from fechaDesde if set
     if (filters.fechaDesde) {
       const d = new Date(filters.fechaDesde)
       queryFilters.mes = d.getMonth() + 1
@@ -48,6 +49,14 @@ export default function AlbaranList() {
   useEffect(() => {
     fetchData()
   }, [fetchData])
+
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const onScroll = () => setShowScrollTop(el.scrollTop > 300)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
 
   async function handleDelete(albaran) {
     setDeleteConfirm(albaran)
@@ -94,17 +103,6 @@ export default function AlbaranList() {
     const h = a.hoja || 'sin clasificar'
     hojaCounts[h] = (hojaCounts[h] || 0) + 1
   }
-
-  const listRef = useRef(null)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-
-  useEffect(() => {
-    const el = listRef.current
-    if (!el) return
-    const onScroll = () => setShowScrollTop(el.scrollTop > 300)
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => el.removeEventListener('scroll', onScroll)
-  }, [])
 
   function scrollToTop() {
     listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })

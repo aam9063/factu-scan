@@ -16,7 +16,7 @@ function AppContent() {
       </header>
 
       {/* Active tab content — pb-16 compensates fixed TabBar */}
-      <main className="flex-1 min-h-0 pb-16">
+      <main className="flex-1 min-h-0 pb-16 overflow-y-auto">
         {activeTab === 'escanear' && <Scanner />}
         {activeTab === 'albaranes' && <AlbaranList />}
         {activeTab === 'exportar' && <ExportPanel />}

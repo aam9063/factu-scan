@@ -28,15 +28,22 @@ export default function ReviewForm({
   editId = null,
 }) {
   const { setActiveTab, setAlbaranes, albaranes } = useAppContext()
-  const [formData, setFormData] = useState(() => ({
-    fecha: initialData.fecha || '',
-    remitente: initialData.remitente || '',
-    departamento_remitente: initialData.departamento_remitente || '',
-    destinatario: initialData.destinatario || '',
-    mercancia: initialData.mercancia || '',
-    bultos: initialData.bultos ?? '',
-    tipo_envio: initialData.tipo_envio || '',
-  }))
+  const [formData, setFormData] = useState(() => {
+    try {
+      return {
+        fecha: initialData.fecha || '',
+        remitente: initialData.remitente || '',
+        departamento_remitente: initialData.departamento_remitente || '',
+        destinatario: initialData.destinatario || '',
+        mercancia: initialData.mercancia || '',
+        bultos: initialData.bultos != null ? initialData.bultos : '',
+        tipo_envio: initialData.tipo_envio || '',
+      }
+    } catch (e) {
+      console.error('ReviewForm init error:', e, initialData)
+      return { fecha: '', remitente: '', departamento_remitente: '', destinatario: '', mercancia: '', bultos: '', tipo_envio: '' }
+    }
+  })
 
   const [classification, setClassification] = useState(() => classify(formData))
   const [saving, setSaving] = useState(false)
@@ -116,7 +123,7 @@ export default function ReviewForm({
   }
 
   return (
-    <div className="px-4 py-6 pb-20 max-w-lg mx-auto h-full overflow-y-auto">
+    <div className="px-4 py-6 pb-20 max-w-lg mx-auto">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">
         {editMode ? 'Editar albaran' : 'Revisar datos'}
       </h2>
