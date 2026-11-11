@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"fecha\":\"2026-03-15\",\"remitente\":\"Farmacia Central\",\"departamento_remitente\":\"Farmacia\",\"destinatario\":\"Hospital General\",\"mercancia\":\"Vacunas\",\"bultos\":2,\"tipo_envio\":\"Ordinario\",\"expedicion\":\"EXP-123\"}"
+          }
+        ]
+      }
+    }
+  ]
+}

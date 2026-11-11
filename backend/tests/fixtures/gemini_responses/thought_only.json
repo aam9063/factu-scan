@@ -1,0 +1,12 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          { "text": "thinking out loud", "thought": true },
+          { "text": "more thinking", "thought": true }
+        ]
+      }
+    }
+  ]
+}

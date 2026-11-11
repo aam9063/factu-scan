@@ -28,6 +28,11 @@ class AppError(Exception):
         super().__init__(message)
 
 
+class BadRequestError(AppError):
+    status_code = 400
+    code = "BAD_REQUEST"
+
+
 class NotFoundError(AppError):
     status_code = 404
     code = "NOT_FOUND"

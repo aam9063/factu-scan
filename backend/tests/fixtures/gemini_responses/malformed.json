@@ -1,0 +1,11 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          { "text": "esto no es JSON válido en absoluto" }
+        ]
+      }
+    }
+  ]
+}

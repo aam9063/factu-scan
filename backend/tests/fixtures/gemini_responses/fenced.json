@@ -1,0 +1,13 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "```json\n{\"fecha\":\"2026-03-15\",\"remitente\":\"Farmacia Central\",\"destinatario\":\"Hospital General\",\"mercancia\":\"Vacunas\"}\n```"
+          }
+        ]
+      }
+    }
+  ]
+}
