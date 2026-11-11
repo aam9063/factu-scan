@@ -10,7 +10,9 @@ const FIELDS = [
   { key: 'destinatario', label: 'Destinatario', type: 'text', required: true },
   { key: 'mercancia', label: 'Mercancia', type: 'text', required: false },
   { key: 'bultos', label: 'Bultos', type: 'number', required: false },
+  { key: 'kilos', label: 'Kilos', type: 'number', required: false },
   { key: 'tipo_envio', label: 'Tipo de envio', type: 'text', required: false },
+  { key: 'expedicion', label: 'Expedición', type: 'text', required: false },
 ]
 
 const CONFIANZA_COLORS = {
@@ -37,11 +39,13 @@ export default function ReviewForm({
         destinatario: initialData.destinatario || '',
         mercancia: initialData.mercancia || '',
         bultos: initialData.bultos != null ? initialData.bultos : '',
+        kilos: initialData.kilos != null ? initialData.kilos : '',
         tipo_envio: initialData.tipo_envio || '',
+        expedicion: initialData.expedicion || '',
       }
     } catch (e) {
       console.error('ReviewForm init error:', e, initialData)
-      return { fecha: '', remitente: '', departamento_remitente: '', destinatario: '', mercancia: '', bultos: '', tipo_envio: '' }
+      return { fecha: '', remitente: '', departamento_remitente: '', destinatario: '', mercancia: '', bultos: '', kilos: '', tipo_envio: '', expedicion: '' }
     }
   })
 

@@ -1,7 +1,12 @@
 /**
  * Classification engine for Hospital Alicante.
- * Assigns each albaran to one of 8 Excel sheets based on rules.
+ * Assigns each albaran to one of the Excel sheets based on rules.
  * Rules are evaluated top-down — first match wins.
+ *
+ * PREVIEW-ONLY MIRROR: this module runs client-side for the live preview in
+ * ReviewForm. The source of truth for stored classification is
+ * backend/app/services/classification/rules.py — the server recomputes and
+ * ignores any client-sent hoja/codigo_tipo.
  */
 
 const PROVINCIAL_HOSPITALS = [
@@ -18,6 +23,13 @@ const NATIONAL_DESTINATIONS = [
   'madrid', 'fib',
 ]
 
+// Rule 1 word-boundary aliases (owner-approved fix — no bare "fe" bigram).
+const VALENCIA_ALIASES = ['la fe', 'hospital la fe', 'general valencia']
+const VALENCIA_RE = new RegExp(`\\b(${VALENCIA_ALIASES.join('|')})\\b`, 'i')
+
+// Provisional — owner to confirm the real accounting code (design D7).
+const CS_CODIGO = '3.3'
+
 function containsAny(text, keywords) {
   if (!text) return false
   const lower = text.toLowerCase()
@@ -28,8 +40,8 @@ function isProvincialHospital(text) {
   return containsAny(text, PROVINCIAL_HOSPITALS)
 }
 
-function isHealthCenter(text) {
-  return containsAny(text, HEALTH_CENTERS)
+function isValencia(text) {
+  return VALENCIA_RE.test(text || '')
 }
 
 /**
@@ -44,25 +56,22 @@ export const SHEET_COLUMNS = {
   NACIONAL: ['Fecha', 'Remitente', 'Destinatario', 'Mercancía'],
   Provincial: ['Fecha', 'Remitente', 'Destinatario', 'Mercancía'],
   'C.S.PUBLICA': ['Fecha', 'Remitente', 'Destinatario', 'Mercancía'],
+  'C.S.': ['Fecha', 'Remitente', 'Destinatario', 'Mercancía'],
   Farmacia: ['Fecha', 'Remitente', 'Destinatario', 'Mercancía'],
 }
 
 /**
  * Rules array — evaluated top-down, first match wins.
- * Each rule has a `test` function and the resulting { hoja, codigo }.
  */
 const RULES = [
-  // 1. VALENCIA — destinatario contains "Fe" or "General Valencia"
+  // 1. VALENCIA — destinatario contains "la fe" / "general valencia" (word-boundary)
   {
-    test: (a) => {
-      const dest = (a.destinatario || '').toLowerCase()
-      return dest.includes('fe') || dest.includes('general valencia')
-    },
+    test: (a) => isValencia(a.destinatario),
     hoja: 'VALENCIA',
     codigo: '3.7',
   },
 
-  // 2. Paqueteria — remitente contains "Farmacia" AND mercancia contains "Paqueteria"
+  // 2. Paqueteria — remitente "Farmacia" AND mercancia "Paqueteria"
   {
     test: (a) =>
       containsAny(a.remitente, ['farmacia']) &&
@@ -71,7 +80,7 @@ const RULES = [
     codigo: '3.3',
   },
 
-  // 3. CTA-SAN JUAN ORDINARIOS — remitente or destinatario contains "CTA" or "San Juan"
+  // 3. CTA-SAN JUAN ORDINARIOS
   {
     test: (a) =>
       containsAny(a.remitente, ['cta', 'san juan']) ||
@@ -80,14 +89,14 @@ const RULES = [
     codigo: '3.6',
   },
 
-  // 4. NACIONAL — destinatario is outside Alicante province
+  // 4. NACIONAL
   {
     test: (a) => containsAny(a.destinatario, NATIONAL_DESTINATIONS),
     hoja: 'NACIONAL',
     codigo: '3.3',
   },
 
-  // 5. Provincial — mercancia contains "Muestra" or "Prestamo" AND both are provincial
+  // 5. Provincial — mercancia "Muestra"/"Prestamo" AND both provincial
   {
     test: (a) =>
       containsAny(a.mercancia, ['muestra', 'préstamo', 'prestamo']) &&
@@ -97,7 +106,7 @@ const RULES = [
     codigo: '3.3',
   },
 
-  // 6. C.S.PUBLICA — remitente contains "C.S.P" / "salud pública" AND mercancia contains "Vacunas"
+  // 6. C.S.PUBLICA
   {
     test: (a) =>
       containsAny(a.remitente, ['c.s.p', 'c. s. p', 'salud pública', 'salud publica']) &&
@@ -106,7 +115,7 @@ const RULES = [
     codigo: '3.3',
   },
 
-  // 7. Almacen — departamento_remitente or remitente contains "Almacen"
+  // 7. Almacen
   {
     test: (a) =>
       containsAny(a.departamento_remitente, ['almacén', 'almacen']) ||
@@ -115,7 +124,7 @@ const RULES = [
     codigo: '3.2',
   },
 
-  // 8. Farmacia — departamento_remitente or remitente contains "Farmacia"
+  // 8. Farmacia
   {
     test: (a) =>
       containsAny(a.departamento_remitente, ['farmacia']) ||
@@ -123,14 +132,19 @@ const RULES = [
     hoja: 'Farmacia',
     codigo: '3.2',
   },
+
+  // 9. C.S. (health centers) — LAST so it never shadows rule 6 ("c.s." is a
+  // prefix of "c.s.p").
+  {
+    test: (a) => containsAny(a.remitente, HEALTH_CENTERS),
+    hoja: 'C.S.',
+    codigo: CS_CODIGO,
+  },
 ]
 
 /**
  * Classify an albaran into { hoja, codigo }.
  * Returns { hoja: 'sin clasificar', codigo: null } if no rule matches.
- *
- * @param {{ remitente: string, destinatario: string, mercancia?: string, tipo_envio?: string }} albaran
- * @returns {{ hoja: string, codigo: string | null }}
  */
 export function classify(albaran) {
   for (const rule of RULES) {

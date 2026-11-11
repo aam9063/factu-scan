@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect } from 'react'
+import { isAuthenticated, logout as clearAuth } from '../services/authService.js'
 
 const AppContext = createContext(null)
 
@@ -14,6 +15,19 @@ export function AppProvider({ children }) {
   const [activeTab, setActiveTab] = useState('escanear')
   const [loading, setLoading] = useState(false)
   const [filters, setFilters] = useState(INITIAL_FILTERS)
+  const [authenticated, setAuthenticated] = useState(isAuthenticated())
+
+  const login = useCallback(() => setAuthenticated(true), [])
+  const logout = useCallback(() => {
+    clearAuth()
+    setAuthenticated(false)
+  }, [])
+
+  useEffect(() => {
+    const onUnauthorized = () => setAuthenticated(false)
+    window.addEventListener('factuscan:unauthorized', onUnauthorized)
+    return () => window.removeEventListener('factuscan:unauthorized', onUnauthorized)
+  }, [])
 
   const updateFilters = useCallback((patch) => {
     setFilters((prev) => ({ ...prev, ...patch }))
@@ -33,6 +47,9 @@ export function AppProvider({ children }) {
     filters,
     updateFilters,
     resetFilters,
+    authenticated,
+    login,
+    logout,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

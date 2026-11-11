@@ -43,6 +43,13 @@ export default function AlbaranCard({ albaran, onEdit, onDelete }) {
         <p className="text-sm text-gray-600 mt-1 truncate">{albaran.mercancia}</p>
       )}
 
+      {albaran.expedicion && (
+        <p className="text-sm text-gray-500 mt-1 truncate">
+          <span className="text-gray-400">Exp. </span>
+          {albaran.expedicion}
+        </p>
+      )}
+
       {(albaran.bultos || albaran.kilos) && (
         <div className="flex gap-3 mt-1 text-xs text-gray-500">
           {albaran.bultos && <span>{albaran.bultos} bultos</span>}

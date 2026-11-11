@@ -4,9 +4,14 @@ import TabBar from './components/TabBar'
 import Scanner from './components/Scanner'
 import AlbaranList from './components/AlbaranList'
 import ExportPanel from './components/ExportPanel'
+import LoginScreen from './components/LoginScreen'
 
 function AppContent() {
-  const { activeTab } = useAppContext()
+  const { activeTab, authenticated, login } = useAppContext()
+
+  if (!authenticated) {
+    return <LoginScreen onLogin={login} />
+  }
 
   return (
     <div className="h-dvh flex flex-col bg-gray-50">

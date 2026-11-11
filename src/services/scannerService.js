@@ -1,12 +1,12 @@
 /**
  * Scanner service.
- * Sends a base64-encoded image to the Supabase Edge Function for OCR extraction.
+ * Sends a base64-encoded image to the FastAPI /scan endpoint for OCR extraction.
  */
 
-import { supabase } from './supabase.js'
+import { apiFetch } from './apiClient.js'
 
 /**
- * Send a base64 image to the scan-albaran Edge Function and return extracted fields.
+ * Send a base64 image to the scan endpoint and return extracted fields.
  *
  * @param {string} base64Image - The image encoded as a base64 string (without data URI prefix)
  * @returns {Promise<{ success: boolean, data?: object, confianza?: string, error?: string }>}
@@ -22,35 +22,21 @@ export async function scanAlbaran(base64Image) {
       ? base64Image.split(',')[1]
       : base64Image
 
-    const { data, error } = await supabase.functions.invoke('scan-albaran', {
-      body: { image: cleanBase64 },
+    const result = await apiFetch('/scan', {
+      method: 'POST',
+      body: JSON.stringify({ image: cleanBase64 }),
     })
-
-    if (error) {
-      console.error('Edge Function error:', error)
-      return {
-        success: false,
-        error: error.message || 'Error al procesar la imagen',
-      }
-    }
-
-    if (!data || !data.success) {
-      return {
-        success: false,
-        error: data?.error || 'Respuesta inesperada del servidor',
-      }
-    }
 
     return {
       success: true,
-      data: data.data,
-      confianza: data.confianza || 'alta',
+      data: result.data,
+      confianza: result.confianza || 'alta',
     }
   } catch (err) {
     console.error('Scanner service error:', err)
     return {
       success: false,
-      error: 'Error de conexión. Verifica tu conexión a internet.',
+      error: err.message || 'Error de conexión. Verifica tu conexión a internet.',
     }
   }
 }
