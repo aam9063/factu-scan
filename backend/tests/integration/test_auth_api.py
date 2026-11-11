@@ -1,18 +1,5 @@
 """Integration tests for auth endpoints (S1)."""
 
-import pytest
-
-from app.core.security import hash_password
-from app.models.user import User
-
-
-@pytest.fixture()
-def seeded_user(db):
-    user = User(username="operator", hashed_password=hash_password("correct-horse-battery"))
-    db.add(user)
-    db.flush()
-    return user
-
 
 def test_login_success_returns_token(client, seeded_user):
     resp = client.post(

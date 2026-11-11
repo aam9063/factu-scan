@@ -26,8 +26,10 @@ os.environ.setdefault("SECRET_KEY", "test-secret-key-0123456789-0123456789-abcde
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 
 from app.core.database import get_db  # noqa: E402
+from app.core.security import hash_password  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.base import Base  # noqa: E402
+from app.models.user import User  # noqa: E402
 from app.models import albaran, user  # noqa: E402, F401  (register models)
 
 
@@ -62,3 +64,23 @@ def client(db):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def seeded_user(db):
+    user = User(
+        username="operator",
+        hashed_password=hash_password("correct-horse-battery"),
+    )
+    db.add(user)
+    db.flush()
+    return user
+
+
+@pytest.fixture()
+def auth_headers(client, seeded_user):
+    resp = client.post(
+        "/api/v1/auth/login",
+        data={"username": "operator", "password": "correct-horse-battery"},
+    )
+    return {"Authorization": f"Bearer {resp.json()['access_token']}"}
