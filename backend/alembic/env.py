@@ -26,8 +26,8 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# Import model modules here so autogenerate can see them (Phase 3):
-# from app.models import albaran, user  # noqa: F401
+# Import model modules here so autogenerate can see them.
+from app.models import albaran, user  # noqa: F401
 
 # The app reads its DB URL from the environment; never hardcode secrets here.
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
