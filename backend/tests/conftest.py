@@ -25,6 +25,10 @@ os.environ.setdefault("DATABASE_URL", TEST_DATABASE_URL)
 os.environ.setdefault("SECRET_KEY", "test-secret-key-0123456789-0123456789-abcdef")
 os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
 
+# Test credentials (env-overridable; never a production secret).
+TEST_USERNAME = os.getenv("TEST_USERNAME", "operator")
+TEST_USER_PASSWORD = os.getenv("TEST_USER_PASSWORD", "local-test-password")
+
 from app.core.database import get_db  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.main import app  # noqa: E402
@@ -67,10 +71,15 @@ def client(db):
 
 
 @pytest.fixture()
+def credentials():
+    return {"username": TEST_USERNAME, "password": TEST_USER_PASSWORD}
+
+
+@pytest.fixture()
 def seeded_user(db):
     user = User(
-        username="operator",
-        hashed_password=hash_password("correct-horse-battery"),
+        username=TEST_USERNAME,
+        hashed_password=hash_password(TEST_USER_PASSWORD),
     )
     db.add(user)
     db.flush()
@@ -81,6 +90,6 @@ def seeded_user(db):
 def auth_headers(client, seeded_user):
     resp = client.post(
         "/api/v1/auth/login",
-        data={"username": "operator", "password": "correct-horse-battery"},
+        data={"username": TEST_USERNAME, "password": TEST_USER_PASSWORD},
     )
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
