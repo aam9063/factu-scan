@@ -70,26 +70,26 @@ Phase 1 — Schema Confirmation (DONE)
 - 1.2 [done] Schema diff + `expedicion` discovery/owner decision — S2,S3 — inline — (pre-ODD, uncommitted)
 
 Phase 2 — Backend Skeleton
-- 2.1 [done] pyproject.toml + config.py (+ database.py pending) — S5 — inline — W1
-- 2.2 [ ] errors.py + main.py (`GET /health`) — S1,S2,S5 — inline — W1
-- 2.3 [ ] models/base.py + alembic/env.py prod guard — S5 — inline — W1
+- 2.1 [done] pyproject.toml + config.py + database.py — S5 — inline — W1 (13fa79d)
+- 2.2 [done] errors.py + main.py (`GET /health`) — S1,S2,S5 — inline — W1 (13fa79d)
+- 2.3 [done] models/base.py + alembic/env.py prod guard — S5 — inline — W1 (13fa79d)
 
 Phase 3 — Models, Migrations, Repositories
-- 3.1 [ ] models/albaran.py + models/user.py — S2,S5 — inline — W2
-- 3.2 [ ] alembic 0001_baseline + 0002_create_users — S5 — inline — W2
+- 3.1 [done] models/albaran.py + models/user.py — S2,S5 — inline — W2 (702045d)
+- 3.2 [done] alembic 0001_baseline + 0002_create_users — S5 — inline — W2 (702045d)
 - 3.3 [ ] `alembic stamp 0001` on prod [OWNER ACTION] — S5 — human — W2
-- 3.4 [ ] albaran_repository.py + user_repository.py — S2 — inline — W2
+- 3.4 [done] albaran_repository.py + user_repository.py — S2 — inline — W2 (702045d)
 
 Phase 4 — Auth
-- 4.1 [ ] core/security.py + schemas/auth.py — S1 — inline — W2
-- 4.2 [ ] services/auth_service.py + api/deps.py — S1 — inline — W2
-- 4.3 [ ] api/v1/auth.py + cli.py create-user — S1 — inline — W2
-- 4.4 [ ] test_security.py + test_auth_api.py — S1 — inline — W2
+- 4.1 [done] core/security.py + schemas/auth.py — S1 — inline — W3 (18095c0)
+- 4.2 [done] services/auth_service.py + api/deps.py — S1 — inline — W3 (18095c0)
+- 4.3 [done] api/v1/auth.py + cli.py create-user — S1 — inline — W3 (18095c0)
+- 4.4 [done] test_security.py + test_auth_api.py — S1 — inline — W3 (18095c0)
 
 Phase 5 — Classification Port
-- 5.1 [ ] classification/keywords.py + sheets.py — S4 — worker — W3
-- 5.2 [ ] classification/rules.py (9 rules, CS_CODIGO) — S4 — worker — W3
-- 5.3 [ ] test_classification_rules.py + test_sheets.py — S4 — worker — W3
+- 5.1 [done] classification/keywords.py + sheets.py — S4 — inline — W4 (b8000bf)
+- 5.2 [done] classification/rules.py (9 rules, CS_CODIGO) — S4 — inline — W4 (b8000bf)
+- 5.3 [done] test_classification_rules.py + test_sheets.py — S4 — inline — W4 (b8000bf)
 
 Phase 6 — Albarán API
 - 6.1 [ ] schemas/albaran.py + services/albaran_service.py — S2,S4 — inline — W3
@@ -97,11 +97,11 @@ Phase 6 — Albarán API
 - 6.3 [ ] test_albaranes_api.py — S2 — inline — W3
 
 Phase 7 — OCR Port
-- 7.1 [ ] ocr/prompt.py + parser.py — S3 — worker — W4
-- 7.2 [ ] ocr/gemini_client.py + service.py + schemas/scan.py — S3 — worker — W4
-- 7.3 [ ] api/v1/scan.py — S3 — worker — W4
-- 7.4 [ ] fixtures/gemini_responses + test_ocr_parser.py + test_ocr_confidence.py — S3 — worker — W4
-- 7.5 [ ] test_scan_api.py — S3 — worker — W4
+- 7.1 [done] ocr/prompt.py + parser.py — S3 — inline — W6 (1c1c6e5)
+- 7.2 [done] ocr/gemini_client.py + service.py + schemas/scan.py — S3 — inline — W6 (1c1c6e5)
+- 7.3 [done] api/v1/scan.py — S3 — inline — W6 (1c1c6e5)
+- 7.4 [done] fixtures/gemini_responses + test_ocr_parser.py + test_ocr_confidence.py — S3 — inline — W6 (1c1c6e5)
+- 7.5 [done] test_scan_api.py — S3 — inline — W6 (1c1c6e5)
 
 Phase 8 — Docker, Fixtures, Deploy
 - 8.1 [ ] Dockerfile + .dockerignore + docker-compose.yml — S5 — inline — W5
@@ -110,10 +110,10 @@ Phase 8 — Docker, Fixtures, Deploy
 - 8.4 [ ] Deploy to Render [OWNER ACTION] — S5 — human — W5
 
 Phase 9 — Frontend Cutover
-- 9.1 [ ] apiClient.js + authService.js + LoginScreen.jsx — S1 — inline — W6
-- 9.2 [ ] albaranCrud.js + scannerService.js repoint — S2,S3 — inline — W6
-- 9.3 [ ] classifier.js + ReviewForm.jsx + AlbaranCard.jsx + AppContext.jsx — S4,S2 — inline — W6
-- 9.4 [ ] delete supabase.js — S1,S2 — inline — W6
+- 9.1 [done] apiClient.js + authService.js + LoginScreen.jsx — S1 — inline — W8 (498a816)
+- 9.2 [done] albaranCrud.js + scannerService.js repoint — S2,S3 — inline — W8 (498a816)
+- 9.3 [done] classifier.js + ReviewForm.jsx + AlbaranCard.jsx + AppContext.jsx — S4,S2 — inline — W8 (498a816)
+- 9.4 [done] delete supabase.js — S1,S2 — inline — W8 (498a816)
 
 Phase 10 — Verification & Cleanup
 - 10.1 [ ] read parity + one live Gemini scan — S2,S3 — inline — W7
@@ -127,3 +127,19 @@ L1 — 2026-11-11 — Verbatim: "Este es un proyecto que consiste en una pwa par
 L2 — 2026-11-11 — El código Python vive en `D:/factuscan` (otro clon, sin commitear). Decisión de alcance: "Todo, incluido excel y nos llevamos el back a render". OCR: Google Gemini.
 
 L3 — 2026-11-11 — Autorizado arrancar la Fase 2 en `D:/factuscan` con ODD (feature doc + branch + work-unit commits). Branch `feat/fastapi-backend-migration`.
+
+L4 — 2026-11-11 — Fase 2 cerrada (W1, commit 13fa79d): database.py + errors.py + main.py (/health) + models/base.py + alembic/env.py con guard de prod. `uv run pytest` -> 8 passed. `.env.example` queda gitignored (política de seguridad); el contrato de env está documentado en S5 + `config.py`.
+
+L5 — 2026-11-11 — Fase 3 código cerrada (W2, commit 702045d): modelos albaran/user, migraciones 0001+0002, repositorios, helper month_bounds. `uv run pytest` -> 11 passed; `alembic heads` -> 0002. Pendiente 3.3 (stamp 0001 en prod, requiere acceso a la BBDD de producción).
+
+L6 — 2026-11-11 — Fase 4 cerrada (W3, commit 18095c0): auth JWT completo (security bcrypt+pyjwt, login/me, get_current_user, CLI create-user) + conftest con Postgres throwaway (localhost:5433). `uv run pytest` -> 21 passed.
+
+L7 — 2026-11-11 — Fase 5 cerrada (W4, commit b8000bf): port de clasificación (9 reglas, fix rule 1, hoja C.S.). `uv run pytest` -> 39 passed.
+
+L8 — 2026-11-11 — Fases 6 y 7 cerradas (W5 9eec22f, W6 1c1c6e5): API albaranes (CRUD + filtros) y OCR (prompt+expedicion, parser, Gemini, /scan). `uv run pytest` -> 68 passed. Migraciones 0001+0002 verificadas sobre BBDD vacía (`alembic upgrade head` crea albaranes + users + alembic_version).
+
+L9 — 2026-11-11 — Corrección del owner: la contraseña de test estaba hardcodeada en `test_auth_api.py`. Se rotó y se movió a constantes env-overridable (`TEST_USERNAME`/`TEST_USER_PASSWORD`) en `conftest.py`, expuestas vía fixture `credentials`. Commit f18eb1d.
+
+L10 — 2026-11-11 — Fases 8 y 9 cerradas (W7 ccd04c7, W8 498a816): Docker/compose/seed/test-migración y cutover del frontend (apiClient, login, repoint CRUD/scan, borrado supabase.js, kilos+expedicion). `uv run pytest` -> 69 passed; `npm run build` OK. Restan (humanos): Fase 10 verificación + 3.3 stamp prod + 8.4 Render.
+
+L11 — 2026-11-11 — Verificación local end-to-end OK (owner): backend :8000 + frontend :5173 + Postgres local + OCR con GEMINI key real. Flujo completo (login → escanear → revisar → guardar → lista → exportar) funcionando.

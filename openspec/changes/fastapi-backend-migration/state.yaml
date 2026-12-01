@@ -1,0 +1,164 @@
+change: fastapi-backend-migration
+created: 2026-09-10
+updated: 2026-09-10
+artifact_store: openspec
+delivery_strategy: single-pr
+chain_strategy: size-exception
+size_exception_confirmed_by_owner: true
+
+phases:
+  explore:
+    status: done
+    artifact: exploration.md
+    note: Summarized from direct source inspection; no separate sdd-explore run.
+  proposal:
+    status: done
+    artifact: proposal.md
+  specs:
+    status: done
+    depends_on: [proposal]
+    artifact: specs/
+    note: >
+      5 domain specs written as ADDED Requirements (greenfield backend, no
+      main specs to delta against): api-auth, albaran-api, ocr-ingestion,
+      albaran-classification, backend-runtime. Open questions 4 and 5
+      resolved and encoded as precise requirements. Two new open items
+      surfaced: rule-9 codigo value unspecified (blocks design), rule-1
+      exact phrase unverified against real data (should confirm during
+      implementation).
+  design:
+    status: done
+    depends_on: [proposal]
+    artifact: design.md
+    note: >-
+      Resolved OQ2 (reuse Gemini key) and OQ3 (Render). OQ1 (live schema)
+      remains a human-verification blocker before sdd-apply reaches models.
+  tasks:
+    status: done
+    depends_on: [specs, design]
+    artifact: tasks.md
+    note: >
+      10 phases, 30 tasks. Phase 1 is a blocking human task (owner must run
+      the schema-confirmation queries against live Supabase — no agent
+      credentials exist for this). Rule 9 codigo_tipo ('3.3') is owner-
+      confirmed final, not re-opened. Review Workload Forecast: High risk,
+      ~3000-4500 changed lines, chained PRs would normally be recommended but
+      owner explicitly chose single-pr; size:exception required before apply
+      per the Review Workload Guard.
+  apply:
+    status: in_progress
+    depends_on: [tasks]
+    artifact: tasks.md
+    note: >
+      Session paused by owner mid-Phase-2 (before any task could be verified
+      GREEN — `uv sync` never ran, no tests executed). Scaffold created under
+      backend/ (pyproject.toml with fastapi/sqlalchemy/psycopg/alembic/
+      pydantic-settings/pyjwt/pwdlib/httpx/typer deps, app/ package tree,
+      tests/unit + tests/integration + tests/fixtures dirs, app/core/config.py
+      written with tests/unit/test_config.py). NONE of tasks.md Phase 2 items
+      are checked off — do not treat backend/ as done. Next apply batch MUST:
+      1) run `cd backend && uv sync`, 2) run
+      `pytest tests/unit/test_config.py` and confirm GREEN before touching
+      config.py further, 3) continue Phase 2 (database.py, errors.py,
+      main.py, alembic/env.py prod-host guard) with strict RED-GREEN-REFACTOR,
+      matching design.md's file tree and tasks.md 2.1-2.3 exactly. No
+      docker-compose.yml exists yet (that's task 8.1); integration tests in
+      later phases will need a local Postgres container started ad hoc (e.g.
+      `docker run` on a throwaway local port) until 8.1 formalizes it — never
+      point tests at Supabase.
+  verify:
+    status: pending
+    depends_on: [apply]
+    artifact: verify-report.md
+  archive:
+    status: pending
+    depends_on: [verify]
+
+next_recommended: [sdd-apply]
+
+capabilities:
+  new:
+    - api-auth
+    - albaran-api
+    - ocr-ingestion
+    - albaran-classification
+    - backend-runtime
+  modified: []
+
+open_questions:
+  - id: 1
+    topic: Live Supabase albaranes schema unconfirmed against code-inferred model
+    blocks: implementation
+    status: resolved
+    note: >
+      Owner ran information_schema.columns against production and pasted the
+      16-column result. Inferred model was accurate except: no updated_at
+      column (removed from design), kilos is unconstrained numeric (removed
+      Numeric(10,2)), hospital DB default is 'H. Alicante' (unused in
+      practice, not changed), codigo_tipo confirmed text. New discovery: an
+      undocumented `expedicion` text column exists in production, absent from
+      every prior artifact — see open_question id 8. pg_indexes/RLS were not
+      in the dump; not a hard blocker (direct Postgres connection, not
+      PostgREST) but worth a pre-deploy check.
+  - id: 2
+    topic: Gemini API key and quota reuse when the caller moves to FastAPI
+    blocks: design
+    status: resolved
+    note: >
+      Reuse the existing key. Gemini keys are not caller-bound and quota is
+      per project; workload is unchanged at ~500 scans/month. Verify one live
+      scan at rollout step 8 while the Edge Function still holds the same key.
+  - id: 3
+    topic: Backend deploy target (Render recommended vs Fly.io)
+    blocks: design
+    status: resolved
+    note: >
+      Render. Fly.io removed its free allowance (Oct 2024); Render still has a
+      free web-service tier and deploys a plain Dockerfile with no VM/CLI
+      concepts. Accepted cost: ~50s cold start, documented in the README.
+  - id: 4
+    topic: 9th classification rule semantics — fields tested, resulting hoja/codigo, sheet needed
+    blocks: specs
+    status: resolved
+    note: >
+      Resolved in spec — rule 9 tests remitente against HEALTH_CENTERS,
+      hoja 'C.S.', runs last (position 9, after rule 6). codigo value still
+      unresolved — see open_questions id 6.
+  - id: 5
+    topic: Rule 1 'fe' substring bug ported as-is for parity — confirm acceptable
+    blocks: specs
+    status: resolved
+    note: >
+      Resolved in spec — rule 1 fixed to match "la fe" (phrase) OR
+      "general valencia" instead of the bare "fe" substring.
+  - id: 6
+    topic: codigo_tipo value for new rule 9 / hoja 'C.S.' is unspecified anywhere in source or proposal
+    blocks: design
+    status: resolved
+    note: >
+      Design D7 — provisionally '3.3' behind a single named constant
+      (CS_CODIGO). Matches every other 4-column non-Almacen/non-Farmacia
+      sheet, including its nearest neighbour C.S.PUBLICA. Verified low blast
+      radius: codigo_tipo is only persisted and shown as a badge; excelExport
+      groups by hoja and never reads it. null was rejected because it renders
+      identically to an unclassified albaran. Owner confirmation of the real
+      accounting code is on the checklist but does not block.
+  - id: 7
+    topic: Rule 1's "la fe" matching phrase not yet verified against real production destinatario strings
+    blocks: implementation
+    note: >
+      Design mitigation — predicate is a word-boundary regex over an explicit
+      alias list in keywords.py, so widening it is a list edit plus a
+      parametrized test case. On the pre-implementation checklist.
+  - id: 8
+    topic: Undocumented `expedicion` column discovered during OQ1 schema confirmation — no prior artifact mentioned it
+    blocks: none
+    status: resolved
+    note: >
+      Owner clarified: identifies which hospital/service the albarán belongs
+      to (more reliable than free-text remitente/destinatario matching).
+      Decision: capture via OCR (new 9th field in EXTRACTION_PROMPT), expose
+      through model/schemas/ReviewForm/AlbaranCard. Explicitly NOT wired into
+      classify() in this change — a possible future proposal, not in scope
+      here. Threaded into tasks.md 3.1, 6.1, 7.1, 9.3 and specs
+      ocr-ingestion/albaran-api.

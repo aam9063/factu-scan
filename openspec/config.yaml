@@ -1,0 +1,51 @@
+schema: spec-driven
+
+context: |
+  Product: FactuScan — digitizes paper delivery notes ("albaranes") for hospital
+  supply deliveries at Hospital de Alicante. Photo -> OCR -> rule-based sheet
+  classification -> monthly multi-sheet Excel export. Production system in active
+  use (~500 albaranes/month, single operator).
+
+  Tech stack (current): React 19.2, Vite 7.3, Tailwind 4, vite-plugin-pwa,
+  ExcelJS, JavaScript (no TypeScript). Backend is Supabase (PostgREST via
+  supabase-js) plus one Deno Edge Function calling Gemini 2.5 Flash.
+
+  Tech stack (target): Python FastAPI + SQLAlchemy 2.0 + Alembic + pytest,
+  Docker Compose for local dev, JWT auth, Gemini call moved server-side.
+  Database stays on the existing Supabase-hosted Postgres (direct connection).
+
+  Architecture: layered backend (api / services / repositories / models).
+  Frontend keeps client-side Excel export and a client-side classifier mirror
+  used only for live UI preview.
+
+  Testing: none configured in the frontend today. Backend introduces pytest.
+
+  Style: English for all code, identifiers, comments and docs. Domain field
+  names stay in Spanish (fecha, remitente, hoja) to match the existing DB.
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - State owner-decided scope as decisions, not open questions
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Classification rules MUST be specified as ordered, first-match-wins
+  design:
+    - Document architecture decisions with rationale
+    - Confirm the live Supabase schema before finalizing SQLAlchemy models
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    notes:
+      - Follow existing code patterns
+      - Never run destructive DDL against the production Supabase database
+    tdd: true
+    test_command: "cd backend && pytest"
+  verify:
+    test_command: "cd backend && pytest"
+    build_command: "npm run build"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
